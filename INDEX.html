@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Quiniela Mundial</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --verde: #00c853;
+  --verde-dark: #009624;
+  --rojo: #ff1744;
+  --amarillo: #ffd600;
+  --azul: #1565c0;
+  --bg: #0a0e1a;
+  --card: #111827;
+  --card2: #1a2235;
+  --border: #2a3550;
+  --text: #f0f4ff;
+  --muted: #8896b3;
+  --dim: #3a4560;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── PANTALLA LOGIN ── */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  position: relative;
+}
+
+.login-bg {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,200,83,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(21,101,192,0.15) 0%, transparent 60%),
+    var(--bg);
+  z-index: 0;
+}
+
+.login-box {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 380px;
+}
+
+.trophy {
+  text-align: center;
+  font-size: 64px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 20px rgba(255,214,0,0.4));
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.login-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px;
+  text-align: center;
+  letter-spacing: 3px;
+  line-height: 1;
+  margin-bottom: 4px;
+  background: linear-gradient(135deg, #fff 30%, var(--amarillo));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.login-sub {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 36px;
+  letter-spacing: 0.05em;
+}
+
+.login-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.input-wrap { position: relative; margin-bottom: 16px; }
+
+input[type="number"], input[type="password"] {
+  width: 100%;
+  background: var(--card2);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="number"] { text-align: center; letter-spacing: 4px; }
+input[type="password"] { text-align: center; letter-spacing: 8px; font-size: 24px; }
+input:focus { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(0,200,83,0.15); }
+input.err { border-color: var(--rojo); box-shadow: 0 0 0 3px rgba(255,23,68,0.15); }
+input.ok { border-color: var(--verde); }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+.err-msg {
+  color: var(--rojo);
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 6px;
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-login {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--verde), var(--verde-dark));
+  border: none;
+  border-radius: 14px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: #fff;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 20px rgba(0,200,83,0.3);
+}
+.btn-login:active { transform: scale(0.97); }
+.btn-login:disabled { opacity: 0.5; }
+
+/* ── PANTALLA QUINIELA ── */
+#quinielaScreen { display: none; }
+
+.q-header {
+  background: linear-gradient(135deg, #0d1b2a, #1a2940);
+  border-bottom: 2px solid var(--verde);
+  padding: 16px 16px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.q-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.q-user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.q-avatar {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--verde), var(--azul));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.q-username {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q-userid { font-size: 11px; color: var(--muted); }
+
+.q-progress-wrap { }
+.q-progress-bar {
+  height: 6px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.q-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--verde), var(--amarillo));
+  border-radius: 6px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+.q-progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.q-progress-text span:last-child { color: var(--verde); }
+
+/* Grupos y partidos */
+.q-body { padding: 12px 12px 120px; }
+
+.grupo-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 10px;
+}
+.grupo-header:first-child { margin-top: 4px; }
+
+.grupo-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  background: var(--azul);
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+
+.grupo-line { flex: 1; height: 1px; background: var(--border); }
+
+/* Tarjeta de partido */
+.match-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.match-card.answered { border-color: rgba(0,200,83,0.35); }
+.match-card.unanswered-err { border-color: var(--rojo); animation: shake 0.4s ease; }
+
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+.match-num {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--amarillo);
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.match-teams {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.team-name {
+  font-size: 15px;
+  font-weight: 800;
+  flex: 1;
+  line-height: 1.2;
+}
+.team-name.home { text-align: left; }
+.team-name.away { text-align: right; color: var(--muted); }
+
+.vs-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 14px;
+  color: var(--amarillo);
+  flex-shrink: 0;
+  background: rgba(255,214,0,0.1);
+  border: 1px solid rgba(255,214,0,0.2);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.match-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.opt-btn {
+  padding: 11px 4px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--card2);
+  color: var(--muted);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.opt-btn:active { transform: scale(0.94); }
+
+.opt-btn.sel-G { background: rgba(0,200,83,0.2); border-color: var(--verde); color: var(--verde); }
+.opt-btn.sel-E { background: rgba(255,214,0,0.15); border-color: var(--amarillo); color: var(--amarillo); }
+.opt-btn.sel-P { background: rgba(255,23,68,0.15); border-color: var(--rojo); color: var(--rojo); }
+
+.opt-label {
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0em;
+  display: block;
+  margin-top: 4px;
+  line-height: 1.2;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Footer enviar */
+.q-footer {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to top, #0a0e1a 80%, transparent);
+  padding: 20px 16px 24px;
+  z-index: 50;
+}
+
+.btn-enviar {
+  width: 100%;
+  padding: 18px;
+  background: linear-gradient(135deg, var(--amarillo), #ff8f00);
+  border: none;
+  border-radius: 16px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 3px;
+  color: #1a1000;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255,214,0,0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn-enviar:active { transform: scale(0.97); }
+.btn-enviar:disabled { opacity: 0.4; }
+
+/* ── PANTALLA ENVIADO ── */
+#doneScreen {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.done-icon { font-size: 80px; margin-bottom: 20px; animation: pop 0.5s ease both; }
+@keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
+.done-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 38px;
+  letter-spacing: 3px;
+  color: var(--verde);
+  margin-bottom: 8px;
+}
+.done-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; line-height: 1.6; }
+
+.done-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 340px; }
+
+.btn-dl {
+  padding: 16px;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform 0.15s;
+}
+.btn-dl:active { transform: scale(0.96); }
+.btn-excel { background: linear-gradient(135deg, #1b5e20, #388e3c); color: #fff; box-shadow: 0 4px 16px rgba(56,142,60,0.35); }
+.btn-pdf { background: linear-gradient(135deg, #b71c1c, #e53935); color: #fff; box-shadow: 0 4px 16px rgba(229,57,53,0.35); }
+.btn-nuevo { background: var(--card); border: 2px solid var(--border); color: var(--muted); font-size: 16px; }
+</style>
+</head>
+<body>
+
+<!-- ══ PANTALLA LOGIN ══ -->
+<div id="loginScreen">
+  <div class="login-bg"></div>
+  <div class="login-box">
+    <div class="trophy">🏆</div>
+    <div class="login-title">Quiniela</div>
+    <div class="login-sub">Mundial de Fútbol · 72 Partidos</div>
+
+    <div class="login-card">
+      <div class="field-label">Número de participante (1–80)</div>
+      <div class="input-wrap">
+        <input type="number" id="inputId" min="1" max="80" placeholder="00"
+               oninput="onIdInput()" inputmode="numeric">
+      </div>
+      <div class="err-msg" id="idErr"></div>
+
+      <div class="field-label" style="margin-top:8px">Tu clave de 4 dígitos</div>
+      <div class="input-wrap">
+        <input type="password" id="inputKey" maxlength="4" placeholder="••••"
+               oninput="onKeyInput()" inputmode="numeric" pattern="[0-9]*">
+      </div>
+      <div class="err-msg" id="keyErr"></div>
+
+      <button class="btn-login" id="btnLogin" onclick="doLogin()">ENTRAR →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PANTALLA QUINIELA ══ -->
+<div id="quinielaScreen">
+  <div class="q-header">
+    <div class="q-header-top">
+      <div class="q-user-badge">
+        <div class="q-avatar" id="qAvatar">?</div>
+        <div>
+          <div class="q-username" id="qName">—</div>
+          <div class="q-userid" id="qId">—</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:right">
+        Responde todos<br>los partidos
+      </div>
+    </div>
+    <div class="q-progress-wrap">
+      <div class="q-progress-bar"><div class="q-progress-fill" id="progressFill"></div></div>
+      <div class="q-progress-text">
+        <span id="progressLabel">0 de 72 respondidos</span>
+        <span id="progressPct">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-body" id="matchList"></div>
+
+  <div class="q-footer">
+    <button class="btn-enviar" id="btnEnviar" onclick="enviar()">
+      ⚽ ENVIAR QUINIELA
+    </button>
+  </div>
+</div>
+
+<!-- ══ PANTALLA ENVIADO ══ -->
+<div id="doneScreen" style="display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:32px 20px;text-align:center">
+  <div class="done-icon">✅</div>
+  <div class="done-title">¡Quiniela Enviada!</div>
+  <div class="done-sub" id="doneSub">Tu pronóstico ha sido guardado.<br>Descarga tu comprobante:</div>
+  <div class="done-btns">
+    <button class="btn-dl btn-excel" onclick="downloadExcel()">📊 Descargar mi formulario Excel</button>
+    <button class="btn-dl btn-pdf" onclick="downloadPDF()">📄 Descargar PDF (recibo)</button>
+    <button class="btn-dl btn-nuevo" onclick="resetAll()">↩ Nueva quiniela</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATOS: USUARIOS
+// ══════════════════════════════════════════════
+const USERS = {
+  1:  { clave:'4305', nombre:'José Morena (Tito)' },
+  2:  { clave:'1647', nombre:'Samuel Vera' },
+  3:  { clave:'8421', nombre:'María Alejandra Domínguez (La Tutu)' },
+  4:  { clave:'4245', nombre:'Rafael Veracoechea (Rafi)' },
+  5:  { clave:'4515', nombre:'José Ramón Hernández (Tuto)' },
+  6:  { clave:'8570', nombre:'Beatriz Veracoechea' },
+  7:  { clave:'7944', nombre:'Julio Cesar Zamora' },
+  8:  { clave:'4805', nombre:'Leonardo Belisario Cuervo (Leo)' },
+  9:  { clave:'5678', nombre:'Belkys González' },
+  10: { clave:'3806', nombre:'Juancho Parra' },
+  11: { clave:'2160', nombre:'Mary Carmen Pereira' },
+  12: { clave:'5394', nombre:'Sofía De Chellis 🏆' },
+  13: { clave:'7477', nombre:'Carlos Pereira' },
+  14: { clave:'7751', nombre:'María Del Pilar García' },
+  15: { clave:'6813', nombre:'Míriam Veracoechea' },
+  16: { clave:'3319', nombre:'Participante 16' },
+  17: { clave:'9421', nombre:'Participante 17' },
+  18: { clave:'3260', nombre:'Participante 18' },
+  19: { clave:'7315', nombre:'Participante 19' },
+  20: { clave:'7206', nombre:'Participante 20' },
+  21: { clave:'6924', nombre:'Participante 21' },
+  22: { clave:'5165', nombre:'Participante 22' },
+  23: { clave:'1243', nombre:'Participante 23' },
+  24: { clave:'9982', nombre:'Participante 24' },
+  25: { clave:'2490', nombre:'Participante 25' },
+  26: { clave:'7156', nombre:'Participante 26' },
+  27: { clave:'8792', nombre:'Participante 27' },
+  28: { clave:'6508', nombre:'Participante 28' },
+  29: { clave:'3967', nombre:'Participante 29' },
+  30: { clave:'5004', nombre:'Participante 30' },
+  31: { clave:'3761', nombre:'Participante 31' },
+  32: { clave:'3316', nombre:'Participante 32' },
+  33: { clave:'3550', nombre:'Participante 33' },
+  34: { clave:'9651', nombre:'Participante 34' },
+  35: { clave:'3062', nombre:'Participante 35' },
+  36: { clave:'8350', nombre:'Participante 36' },
+  37: { clave:'7344', nombre:'Participante 37' },
+  38: { clave:'2848', nombre:'Participante 38' },
+  39: { clave:'1375', nombre:'Participante 39' },
+  40: { clave:'5935', nombre:'Participante 40' },
+  41: { clave:'6929', nombre:'Participante 41' },
+  42: { clave:'1431', nombre:'Participante 42' },
+  43: { clave:'5922', nombre:'Participante 43' },
+  44: { clave:'1264', nombre:'Participante 44' },
+  45: { clave:'4621', nombre:'Participante 45' },
+  46: { clave:'6059', nombre:'Participante 46' },
+  47: { clave:'1957', nombre:'Participante 47' },
+  48: { clave:'8411', nombre:'Participante 48' },
+  49: { clave:'9792', nombre:'Participante 49' },
+  50: { clave:'1273', nombre:'Participante 50' },
+  51: { clave:'7063', nombre:'Participante 51' },
+  52: { clave:'6873', nombre:'Participante 52' },
+  53: { clave:'8535', nombre:'Participante 53' },
+  54: { clave:'4644', nombre:'Participante 54' },
+  55: { clave:'6967', nombre:'Participante 55' },
+  56: { clave:'6460', nombre:'Participante 56' },
+  57: { clave:'3677', nombre:'Participante 57' },
+  58: { clave:'4198', nombre:'Participante 58' },
+  59: { clave:'3227', nombre:'Participante 59' },
+  60: { clave:'3625', nombre:'Participante 60' },
+  61: { clave:'8723', nombre:'Participante 61' },
+  62: { clave:'1408', nombre:'Participante 62' },
+  63: { clave:'4050', nombre:'Participante 63' },
+  64: { clave:'7471', nombre:'Participante 64' },
+  65: { clave:'6433', nombre:'Participante 65' },
+  66: { clave:'3400', nombre:'Participante 66' },
+  67: { clave:'3498', nombre:'Participante 67' },
+  68: { clave:'1253', nombre:'Participante 68' },
+  69: { clave:'6667', nombre:'Participante 69' },
+  70: { clave:'9105', nombre:'Participante 70' },
+  71: { clave:'3831', nombre:'Participante 71' },
+  72: { clave:'3624', nombre:'Participante 72' },
+  73: { clave:'1930', nombre:'Participante 73' },
+  74: { clave:'7584', nombre:'Participante 74' },
+  75: { clave:'7785', nombre:'Participante 75' },
+  76: { clave:'8318', nombre:'Participante 76' },
+  77: { clave:'7607', nombre:'Participante 77' },
+  78: { clave:'7108', nombre:'Participante 78' },
+  79: { clave:'1111', nombre:'Participante 79' },
+  80: { clave:'2222', nombre:'Participante 80' },
+};
+
+// ══════════════════════════════════════════════
+//  DATOS: PARTIDOS
+// ══════════════════════════════════════════════
+const GRUPOS = [
+  { grupo: 'A', partidos: [
+    ['MÉXICO','SUDÁFRICA'],['COREA DEL SUR','REPÚBLICA CHECA'],
+    ['REPÚBLICA CHECA','SUDÁFRICA'],['MÉXICO','COREA DEL SUR'],
+    ['REPÚBLICA CHECA','MÉXICO'],['SUDÁFRICA','COREA DEL SUR']
+  ]},
+  { grupo: 'B', partidos: [
+    ['CANADÁ','BOSNIA Y HERZEGOVINA'],['CATAR','SUIZA'],
+    ['BOSNIA Y HERZEGOVINA','SUIZA'],['CANADÁ','CATAR'],
+    ['SUIZA','CANADÁ'],['BOSNIA Y HERZEGOVINA','CATAR']
+  ]},
+  { grupo: 'C', partidos: [
+    ['BRASIL','MARRUECOS'],['HAITÍ','ESCOCIA'],
+    ['ESCOCIA','MARRUECOS'],['BRASIL','HAITÍ'],
+    ['ESCOCIA','BRASIL'],['MARRUECOS','HAITÍ']
+  ]},
+  { grupo: 'D', partidos: [
+    ['ESTADOS UNIDOS','PARAGUAY'],['AUSTRALIA','TURQUÍA'],
+    ['ESTADOS UNIDOS','AUSTRALIA'],['TURQUÍA','PARAGUAY'],
+    ['TURQUÍA','ESTADOS UNIDOS'],['PARAGUAY','AUSTRALIA']
+  ]},
+  { grupo: 'E', partidos: [
+    ['ALEMANIA','CURAZAO'],['COSTA DE MARFIL','ECUADOR'],
+    ['ALEMANIA','COSTA DE MARFIL'],['ECUADOR','CURAZAO'],
+    ['ECUADOR','ALEMANIA'],['CURAZAO','COSTA DE MARFIL']
+  ]},
+  { grupo: 'F', partidos: [
+    ['PAÍSES BAJOS','JAPÓN'],['SUECIA','TÚNEZ'],
+    ['SUECIA','PAÍSES BAJOS'],['TÚNEZ','JAPÓN'],
+    ['JAPÓN','SUECIA'],['TÚNEZ','PAÍSES BAJOS']
+  ]},
+  { grupo: 'G', partidos: [
+    ['BÉLGICA','EGIPTO'],['IRÁN','NUEVA ZELANDA'],
+    ['IRÁN','BÉLGICA'],['EGIPTO','NUEVA ZELANDA'],
+    ['EGIPTO','IRÁN'],['NUEVA ZELANDA','BÉLGICA']
+  ]},
+  { grupo: 'H', partidos: [
+    ['ESPAÑA','CABO VERDE'],['ARABIA SAUDITA','URUGUAY'],
+    ['ARABIA SAUDITA','ESPAÑA'],['CABO VERDE','URUGUAY'],
+    ['CABO VERDE','ARABIA SAUDITA'],['URUGUAY','ESPAÑA']
+  ]},
+  { grupo: 'I', partidos: [
+    ['FRANCIA','SENEGAL'],['IRAK','NORUEGA'],
+    ['NORUEGA','SENEGAL'],['FRANCIA','IRAK'],
+    ['NORUEGA','FRANCIA'],['SENEGAL','IRAK']
+  ]},
+  { grupo: 'J', partidos: [
+    ['ARGENTINA','ARGELIA'],['AUSTRIA','JORDANIA'],
+    ['ARGENTINA','AUSTRIA'],['ARGELIA','JORDANIA'],
+    ['ARGELIA','AUSTRIA'],['JORDANIA','ARGENTINA']
+  ]},
+  { grupo: 'K', partidos: [
+    ['PORTUGAL','RD CONGO'],['UZBEKISTÁN','COLOMBIA'],
+    ['UZBEKISTÁN','PORTUGAL'],['RD CONGO','COLOMBIA'],
+    ['COLOMBIA','PORTUGAL'],['RD CONGO','UZBEKISTÁN']
+  ]},
+  { grupo: 'L', partidos: [
+    ['INGLATERRA','CROACIA'],['GHANA','PANAMÁ'],
+    ['CROACIA','PANAMÁ'],['INGLATERRA','GHANA'],
+    ['PANAMÁ','INGLATERRA'],['CROACIA','GHANA']
+  ]},
+];
+
+// Aplanar lista de partidos con índice global
+const PARTIDOS = [];
+GRUPOS.forEach(g => {
+  g.partidos.forEach(p => PARTIDOS.push({ grupo: g.grupo, local: p[0], visita: p[1] }));
+});
+
+// Estado global
+let currentUser = null;
+let respuestas = {}; // { 0: 'G', 1: 'E', ... }
+
+// ══════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════
+function onIdInput() {
+  document.getElementById('idErr').textContent = '';
+  document.getElementById('inputId').classList.remove('err');
+}
+function onKeyInput() {
+  document.getElementById('keyErr').textContent = '';
+  document.getElementById('inputKey').classList.remove('err');
+}
+
+function doLogin() {
+  const idVal = parseInt(document.getElementById('inputId').value);
+  const keyVal = document.getElementById('inputKey').value.trim();
+  let ok = true;
+
+  if (!idVal || idVal < 1 || idVal > 80) {
+    document.getElementById('idErr').innerHTML = '⚠ Ingresa un número entre 1 y 80';
+    document.getElementById('inputId').classList.add('err');
+    ok = false;
+  } else if (!USERS[idVal]) {
+    document.getElementById('idErr').innerHTML = '⚠ Participante no registrado aún';
+    document.getElementById('inputId').classList.add('err');
+    ok = false;
+  }
+
+  if (ok) {
+    if (keyVal.length !== 4) {
+      document.getElementById('keyErr').innerHTML = '⚠ La clave tiene 4 dígitos';
+      document.getElementById('inputKey').classList.add('err');
+      return;
+    }
+    if (keyVal !== USERS[idVal].clave) {
+      document.getElementById('keyErr').innerHTML = '⚠ Clave incorrecta. Inténtalo de nuevo';
+      document.getElementById('inputKey').classList.add('err');
+      document.getElementById('inputKey').value = '';
+      return;
+    }
+
+    // Login correcto
+    currentUser = { id: idVal, ...USERS[idVal] };
+    respuestas = {};
+    showQuiniela();
+  }
+}
+
+// Permitir Enter en inputs
+document.getElementById('inputId').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('inputKey').focus(); });
+document.getElementById('inputKey').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// ══════════════════════════════════════════════
+//  RENDERIZAR QUINIELA
+// ══════════════════════════════════════════════
+function showQuiniela() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('quinielaScreen').style.display = 'block';
+
+  // Header info
+  const initials = currentUser.nombre.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  document.getElementById('qAvatar').textContent = initials;
+  document.getElementById('qName').textContent = currentUser.nombre.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  document.getElementById('qId').textContent = `Participante #${currentUser.id}`;
+
+  renderMatches();
+  updateProgress();
+}
+
+function renderMatches() {
+  const container = document.getElementById('matchList');
+  container.innerHTML = '';
+  let globalIdx = 0;
+  let currentGrupo = '';
+
+  GRUPOS.forEach(g => {
+    // Cabecera de grupo
+    const gh = document.createElement('div');
+    gh.className = 'grupo-header';
+    gh.innerHTML = `<div class="grupo-badge">GRUPO ${g.grupo}</div><div class="grupo-line"></div>`;
+    container.appendChild(gh);
+
+    g.partidos.forEach(p => {
+      const idx = globalIdx;
+      const card = document.createElement('div');
+      card.className = 'match-card';
+      card.id = `match-${idx}`;
+
+      card.innerHTML = `
+        <div class="match-num">PARTIDO ${idx+1}</div>
+        <div class="match-teams">
+          <div class="team-name home">${p[0]}</div>
+          <div class="vs-badge">VS</div>
+          <div class="team-name away">${p[1]}</div>
+        </div>
+        <div class="match-btns">
+          <button class="opt-btn" id="btn-${idx}-G" onclick="selectOpt(${idx},'G')">
+            G<span class="opt-label">Gana ${shortName(p[0])}</span>
+          </button>
+          <button class="opt-btn" id="btn-${idx}-E" onclick="selectOpt(${idx},'E')">
+            E<span class="opt-label">Empate</span>
+          </button>
+          <button class="opt-btn" id="btn-${idx}-P" onclick="selectOpt(${idx},'P')">
+            P<span class="opt-label">Gana ${shortName(p[1])}</span>
+          </button>
+        </div>
+      `;
+      container.appendChild(card);
+      globalIdx++;
+    });
+  });
+}
+
+function shortName(name) {
+  // Nombre completo del equipo (hasta 2 palabras para que quepa en el botón)
+  const words = name.split(' ');
+  return words.slice(0, 2).join(' ');
+}
+
+function selectOpt(idx, opt) {
+  // Deselect previous
+  ['G','E','P'].forEach(o => {
+    const b = document.getElementById(`btn-${idx}-${o}`);
+    if(b) b.className = 'opt-btn';
+  });
+  // Select new
+  const btn = document.getElementById(`btn-${idx}-${opt}`);
+  if(btn) btn.className = `opt-btn sel-${opt}`;
+
+  respuestas[idx] = opt;
+
+  // Mark card answered
+  const card = document.getElementById(`match-${idx}`);
+  card.classList.remove('unanswered-err');
+  card.classList.add('answered');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = PARTIDOS.length;
+  const done = Object.keys(respuestas).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} de ${total} respondidos`;
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+// ══════════════════════════════════════════════
+//  ENVIAR
+// ══════════════════════════════════════════════
+function enviar() {
+  const total = PARTIDOS.length;
+  const missing = [];
+  for (let i = 0; i < total; i++) {
+    if (!respuestas[i]) missing.push(i);
+  }
+
+  if (missing.length > 0) {
+    // Highlight missing and scroll to first
+    missing.forEach(i => {
+      const card = document.getElementById(`match-${i}`);
+      card.classList.add('unanswered-err');
+      setTimeout(() => card.classList.remove('unanswered-err'), 600);
+    });
+    const firstCard = document.getElementById(`match-${missing[0]}`);
+    firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Show alert at bottom
+    const btn = document.getElementById('btnEnviar');
+    const orig = btn.innerHTML;
+    btn.innerHTML = `⚠ Faltan ${missing.length} partido${missing.length>1?'s':''}`;
+    btn.style.background = 'linear-gradient(135deg, #b71c1c, #e53935)';
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.style.background = '';
+    }, 2500);
+    return;
+  }
+
+  // Todo ok → mostrar pantalla de confirmación
+  document.getElementById('quinielaScreen').style.display = 'none';
+  const done = document.getElementById('doneScreen');
+  done.style.display = 'flex';
+  document.getElementById('doneSub').innerHTML =
+    `<strong>${currentUser.nombre}</strong><br>Tu quiniela con ${total} partidos ha sido registrada.<br>Descarga tu comprobante:`;
+}
+
+// ══════════════════════════════════════════════
+//  EXCEL — estructura idéntica a FORMULARIO_FASE_1_CLAUDE.xlsx
+// ══════════════════════════════════════════════
+
+// Filas donde va el pronóstico (columna C = índice 2), igual que el template
+const MATCH_ROWS = [7,8,9,10,11,12,14,15,16,17,18,19,21,22,23,24,25,26,
+                    28,29,30,31,32,33,35,36,37,38,39,40,42,43,44,45,46,47,
+                    49,50,51,52,53,54,56,57,58,59,60,61,63,64,65,66,67,68,
+                    70,71,72,73,74,75,77,78,79,80,81,82,84,85,86,87,88,89];
+
+// Filas de cabecera de grupo
+const GRUPO_ROWS = {6:'GRUPO A',13:'GRUPO B',20:'GRUPO C',27:'GRUPO D',
+                    34:'GRUPO E',41:'GRUPO F',48:'GRUPO G',55:'GRUPO H',
+                    62:'GRUPO i',69:'GRUPO J',76:'GRUPO K',83:'GRUPO L'};
+
+function downloadExcel() {
+  const wb = XLSX.utils.book_new();
+  const MAX_ROW = 89;
+  const MAX_COL = 7; // A-G
+
+  // Construir array 2D de MAX_ROW filas x MAX_COL columnas (todo vacío inicialmente)
+  // Usaremos índice base-0 pero las filas/cols del template son base-1
+  const data = [];
+  for (let r = 0; r < MAX_ROW; r++) data.push(new Array(MAX_COL).fill(null));
+
+  // ── Fila 3 (índice 2): encabezado
+  data[2][1] = 'MUNDIAL 2026';        // B3
+  data[2][5] = 'ID:';                  // F3
+  data[2][6] = currentUser.id;         // G3
+
+  // ── Fila 4 (índice 3): nombre
+  data[3][1] = 'NOMBRE:';              // B4
+  data[3][2] = currentUser.nombre;     // C4
+
+  // ── Cabeceras de grupo
+  Object.entries(GRUPO_ROWS).forEach(([rowNum, label]) => {
+    data[parseInt(rowNum)-1][1] = label; // columna B
+  });
+
+  // ── Partidos: equipo local (B), pronóstico (C), guión (D), resultado inverso (E), visitante (F)
+  let pIdx = 0;
+  MATCH_ROWS.forEach(rowNum => {
+    const p = PARTIDOS[pIdx];
+    const r = respuestas[pIdx] || '';
+    const inv = r==='G'?'P': r==='P'?'G': r==='E'?'E':'';
+    const ri = rowNum - 1; // índice base-0
+    data[ri][1] = p.local;    // B
+    data[ri][2] = r;           // C — pronóstico
+    data[ri][3] = '-';         // D
+    data[ri][4] = inv;         // E — resultado desde perspectiva visitante
+    data[ri][5] = p.visita;    // F
+    pIdx++;
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+
+  // ── Dimensiones de columnas (idénticas al template)
+  ws['!cols'] = [
+    {wch: 3.75},   // A
+    {wch: 28.375}, // B
+    {wch: 4.5},    // C
+    {wch: 2.375},  // D
+    {wch: 5.75},   // E
+    {wch: 21.875}, // F
+    {wch: 6.75},   // G
+  ];
+
+  // ── Alturas de filas (idénticas al template)
+  ws['!rows'] = [];
+  // Fila 1(idx0)=18.75, fila2(idx1)=36, fila3(idx2)=36.75, fila4(idx3)=16.5, fila5(idx4)=6.75
+  ws['!rows'][0] = {hpt: 18.75};
+  ws['!rows'][1] = {hpt: 36.0};
+  ws['!rows'][2] = {hpt: 36.75};
+  ws['!rows'][3] = {hpt: 16.5};
+  ws['!rows'][4] = {hpt: 6.75};
+  // Resto de filas: 17.25
+  for (let r = 6; r < MAX_ROW; r++) ws['!rows'][r] = {hpt: 17.25};
+
+  XLSX.utils.book_append_sheet(wb, ws, 'FORMULARIO');
+
+  const nombre1 = currentUser.nombre.split(' ')[0];
+  XLSX.writeFile(wb, `FORMULARIO_ID${currentUser.id}_${nombre1}.xlsx`);
+}
+
+// ══════════════════════════════════════════════
+//  PDF (usando ventana de impresión)
+// ══════════════════════════════════════════════
+function downloadPDF() {
+  const fecha = new Date().toLocaleString('es-ES', {
+    day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+
+  let rows = '';
+  PARTIDOS.forEach((p, i) => {
+    const r = respuestas[i] || '—';
+    const color = r==='G'?'#1b5e20': r==='E'?'#f57f17': r==='P'?'#b71c1c':'#666';
+    const sig = r==='G'?`Gana ${p.local}`: r==='E'?'Empate': r==='P'?`Gana ${p.visita}`:'—';
+    const bg = i%2===0?'#f9f9f9':'#ffffff';
+    rows += `<tr style="background:${bg}">
+      <td style="text-align:center;color:#666;font-size:11px">${i+1}</td>
+      <td style="text-align:center;font-size:11px;color:#1565c0;font-weight:700">G${p.grupo}</td>
+      <td style="font-weight:700;font-size:12px">${p.local}</td>
+      <td style="text-align:center;color:#999;font-size:11px">vs</td>
+      <td style="font-size:12px;color:#555">${p.visita}</td>
+      <td style="text-align:center;font-weight:900;font-size:16px;color:${color}">${r}</td>
+      <td style="font-size:11px;color:${color};font-weight:700">${sig}</td>
+    </tr>`;
+  });
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <title>Quiniela - ${currentUser.nombre}</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;padding:20px;color:#222}
+    .header{background:linear-gradient(135deg,#1a2940,#0d3b1e);color:white;padding:20px 24px;border-radius:10px;margin-bottom:20px}
+    .header h1{margin:0;font-size:24px;letter-spacing:2px}
+    .header p{margin:6px 0 0;font-size:13px;opacity:0.8}
+    .meta{display:flex;gap:20px;margin-bottom:16px;font-size:13px}
+    .meta span{background:#f0f4ff;padding:6px 12px;border-radius:6px;font-weight:700}
+    table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif}
+    th{background:#1a2940;color:white;padding:8px 10px;font-size:11px;letter-spacing:0.05em;text-align:left}
+    td{padding:7px 10px;border-bottom:1px solid #eee}
+    .footer{margin-top:20px;text-align:center;font-size:11px;color:#999;border-top:1px solid #eee;padding-top:12px}
+    @media print{body{padding:10px}.header{border-radius:0}}
+  </style>
+  </head><body>
+  <div class="header">
+    <h1>🏆 QUINIELA MUNDIAL DE FÚTBOL</h1>
+    <p>Pronóstico oficial · ${fecha}</p>
+  </div>
+  <div class="meta">
+    <span>👤 ${currentUser.nombre}</span>
+    <span>🔢 Participante #${currentUser.id}</span>
+    <span>✅ ${Object.keys(respuestas).length}/72 partidos</span>
+  </div>
+  <table>
+    <thead><tr>
+      <th style="width:32px">#</th>
+      <th style="width:36px">GRP</th>
+      <th>EQUIPO LOCAL</th>
+      <th style="width:28px"></th>
+      <th>EQUIPO VISITANTE</th>
+      <th style="width:36px">PRON.</th>
+      <th>RESULTADO PRONOSTICADO</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="footer">
+    Quiniela generada el ${fecha} · Participante #${currentUser.id} · ${currentUser.nombre}
+  </div>
+  <script>window.onload=()=>{window.print();}<\/script>
+  </body></html>`;
+
+  // Usar blob URL en lugar de window.open para evitar bloqueo en archivos locales
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+// ══════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════
+function resetAll() {
+  currentUser = null;
+  respuestas = {};
+  document.getElementById('inputId').value = '';
+  document.getElementById('inputKey').value = '';
+  document.getElementById('doneScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+</script>
+</body>
+</html>
